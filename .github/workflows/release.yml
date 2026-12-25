@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: universal-apple-darwin
+            rust-targets: aarch64-apple-darwin x86_64-apple-darwin
+            download: Droidbeat-mac.dmg
+            built: dmg/*.dmg
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            rust-targets: x86_64-pc-windows-msvc
+            download: Droidbeat-windows-setup.exe
+            built: nsis/*.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.rust-targets }}
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --lib
+        working-directory: src-tauri
+      - run: npm run tauri build -- --target ${{ matrix.target }}
+      - name: Check that the Windows app starts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process "src-tauri/target/${{ matrix.target }}/release/droidbeat.exe" -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
+          Stop-Process $app
+      - run: cp src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.built }} ${{ matrix.download }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.download }}
+          path: ${{ matrix.download }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" Droidbeat-* --repo "$GITHUB_REPOSITORY" --title "Droidbeat $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
