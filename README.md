@@ -16,7 +16,7 @@ release builds. You don't need root, the app's source code, or anything installe
 | **Mac** (Apple silicon and Intel, macOS 14.5 or newer) | [Droidbeat-mac.dmg](../../releases/latest/download/Droidbeat-mac.dmg) |
 | **Windows** (64-bit) | [Droidbeat-windows-setup.exe](../../releases/latest/download/Droidbeat-windows-setup.exe) |
 
-You also need `adb` and USB debugging turned on. See [Requirements](#requirements).
+Then [turn on USB debugging](#connect-your-phone) on your phone and plug it in.
 
 The downloads aren't signed with a paid developer certificate, so your computer will warn you the first time:
 
@@ -43,12 +43,10 @@ Pick two recordings to see them side by side, for example before and after a fix
 ## Requirements
 
 - macOS 14.5 or newer, or Windows. Windows support is new and hasn't been tried with a real phone yet.
-- `adb`, which comes with [Android Studio](https://developer.android.com/studio) or the smaller
-  [platform tools](https://developer.android.com/tools/releases/platform-tools) download
 - An Android phone or emulator with USB debugging on
 
-Droidbeat looks for `adb` in `ANDROID_HOME`, `ANDROID_SDK_ROOT`, the usual Android Studio folders,
-Homebrew, and then your `PATH`.
+Droidbeat talks to the phone through `adb`, a free tool from Google. If you have Android Studio, it uses that
+copy. If you don't have `adb`, click **Set up** when Droidbeat opens and it downloads it from Google for you.
 
 ## Connect your phone
 
@@ -91,6 +89,7 @@ Phone  <-- adb -->  Rust: runs commands, reads the output  -->  React: graphs an
 The code is split like this:
 
 - `src-tauri/src/adb.rs` finds and runs `adb`
+- `src-tauri/src/setup.rs` downloads `adb` if you ask it to
 - `src-tauri/src/parse.rs` turns command output into numbers, with tests
 - `src-tauri/src/monitor.rs` combines them into each reading
 - `src/` is the interface
@@ -98,6 +97,7 @@ The code is split like this:
 ## Privacy and security
 
 - Nothing is uploaded. There are no accounts, analytics or update checks.
+- It goes online only if you click **Set up**, to download `adb` from Google.
 - It only reads from the phone. It doesn't install, change or delete anything there.
 - Recordings stay on your computer, in the app's own storage, until you delete them.
 - App names are checked before they're used in a command on the phone.

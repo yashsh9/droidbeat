@@ -34,3 +34,4 @@ export const getAppFrames = (serial: string, pkg: string) =>
   invoke<Frames | null>("app_frames", { serial, package: pkg });
 export const getAppVersion = (serial: string, pkg: string) =>
   invoke<string>("app_version", { serial, package: pkg });
+export const installAdb = () => invoke<void>("install_adb");

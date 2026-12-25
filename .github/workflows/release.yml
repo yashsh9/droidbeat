@@ -35,7 +35,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.rust-targets }}
       - run: npm ci
       - run: npm run build
-      - run: cargo test --lib
+      - run: cargo test --lib && cargo test --lib installs_adb -- --ignored
         working-directory: src-tauri
       - run: npm run tauri build -- --target ${{ matrix.target }}
       - name: Check that the Windows app starts

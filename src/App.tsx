@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getAndroidVersion, getApps, getDevices, getSample, type AppInfo, type Device, type Sample } from "./api";
+import { getAndroidVersion, getApps, getDevices, getSample, installAdb, type AppInfo, type Device, type Sample } from "./api";
 import { AppDetail } from "./AppDetail";
 import { bytesToMb, gb, percent } from "./format";
 import { Logo } from "./Logo";
@@ -29,7 +29,7 @@ export default function App() {
   const device = ready.find((d) => d.serial === picked) ?? ready[0];
 
   if (error === "adb-missing")
-    return <Notice title="Android tools not found" body="Install Android Studio or the Android platform tools, then come back here." />;
+    return <Setup />;
   if (error) return <Notice title="Couldn't talk to adb" body={error} />;
   if (!devices) return <Notice waiting title="Looking for phones…" />;
   if (!device) {
@@ -53,6 +53,32 @@ function Notice({ title, body, waiting }: { title: string; body?: string; waitin
       )}
       <h1>{title}</h1>
       {body && <p className="muted">{body}</p>}
+    </div>
+  );
+}
+
+function Setup() {
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState("");
+  const start = () => {
+    setState("busy");
+    setError("");
+    installAdb().then(
+      () => setState("done"),
+      (e) => {
+        setState("idle");
+        setError(String(e));
+      },
+    );
+  };
+  if (state !== "idle") return <Notice waiting title="Setting up…" body="Downloading adb from Google. This can take a minute." />;
+  return (
+    <div className="notice">
+      <h1>One quick step</h1>
+      <p className="muted">Droidbeat talks to your phone through adb, a free tool from Google that isn't on this computer yet.</p>
+      <button className="action primary" onClick={start}>{error ? "Try again" : "Set up"}</button>
+      {error && <p className="error">{error}</p>}
+      <p className="muted small">This downloads about 16 MB from Google. By continuing you accept the Android SDK terms at developer.android.com/studio/terms.</p>
     </div>
   );
 }

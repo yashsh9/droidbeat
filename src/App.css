@@ -63,6 +63,9 @@ nav input[type="search"] { padding: 8px 10px; border: 1px solid var(--line); bor
 .detail-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .actions { display: flex; flex: none; gap: 8px; }
 .action { flex: none; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; white-space: nowrap; }
+.action.primary { margin: 12px 0; padding: 9px 26px; border: 0; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600; }
+.action.primary:hover { background: var(--text); opacity: 0.88; }
+.muted.small { font-size: 12px; }
 .action:hover { background: var(--pick); }
 .record-button i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--record); }
 .record-button[aria-pressed="true"] { border-color: var(--record); }
