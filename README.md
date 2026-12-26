@@ -42,7 +42,7 @@ Pick two recordings to see them side by side, for example before and after a fix
 
 ## Requirements
 
-- macOS 14.5 or newer, or Windows. Windows support is new and hasn't been tried with a real phone yet.
+- macOS 14.5 or newer, or 64-bit Windows
 - An Android phone or emulator with USB debugging on
 
 Droidbeat talks to the phone through `adb`, a free tool from Google. If you have Android Studio, it uses that
