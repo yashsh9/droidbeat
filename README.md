@@ -5,7 +5,7 @@ See how much CPU, memory and GPU any Android app is using, live, from your compu
 Plug in a phone, pick an app, and watch it as you use it. It works with any installed app, including
 release builds. You don't need root, the app's source code, or anything installed on the phone.
 
-![Droidbeat showing live CPU, memory and smoothness for an app](docs/screenshot.jpg)
+![Droidbeat showing live CPU, memory and smoothness for an app, then comparing two recordings](docs/demo.gif)
 
 *Shown with sample data.*
 
